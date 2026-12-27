@@ -5,7 +5,7 @@ create table if not exists public.student_profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   username text not null,
   username_normalized text generated always as (lower(trim(username))) stored,
-  recovery_email text not null,
+  recovery_email text,
   created_at timestamptz not null default now(),
   constraint student_profiles_username_format check (username ~ '^[A-Za-z0-9_]{3,24}$')
 );
@@ -57,8 +57,8 @@ begin
     raise exception 'Invalid username';
   end if;
 
-  insert into public.student_profiles (user_id, username, recovery_email)
-  values (new.id, requested_username, new.email);
+  insert into public.student_profiles (user_id, username)
+  values (new.id, requested_username);
 
   insert into public.student_progress (user_id, progress)
   values (new.id, '{}'::jsonb);
