@@ -80,3 +80,5 @@ body[data-environment="mode-sobre"] .hero{background-image:linear-gradient(120de
  .progress-card>div:first-child{align-items:flex-start;flex-direction:column;gap:5px}
 }
 @media(max-width:420px){.guide-illustration{display:none}.guide-route{align-items:flex-start}.route-item{flex:1;align-items:flex-start;flex-direction:column}.route-line{margin-top:12px}}
+
+.account-button{white-space:nowrap;font-size:11px;padding:9px 13px}.account-modal form{display:block}.account-modal .account-status{min-height:18px;margin:12px 0}.account-modal .text-link{margin-top:12px}.account-modal .modal-actions{flex-wrap:wrap}@media(max-width:680px){.account-button{padding:8px 10px;font-size:10px}}
