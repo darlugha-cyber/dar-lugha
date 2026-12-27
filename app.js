@@ -127,6 +127,7 @@ function intro(){
  const enterButton=$('#enterAcademy');
  function finish(){
   if(ended)return;ended=true;
+  try{introMonaTrack.pause();introAudioQueue.length=0;}catch(e){}
   if(raf)cancelAnimationFrame(raf);
   if(resizeHandler)removeEventListener('resize',resizeHandler);
   el.classList.add('done');
@@ -139,22 +140,22 @@ function intro(){
  const nameAudioPromise=getPersonalizedMonaName();
  introSoundAllowed=true;queueIntroClip(1,2);
  if(reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
- if(!window.THREE){el.classList.add('intro-fallback');setTimeout(()=>{if(enterButton)enterButton.classList.add('visible')},2500);return;}
+ if(!window.THREE){el.classList.add('intro-fallback');const fallbackTitle=$('.intro-brand');if(fallbackTitle)fallbackTitle.classList.add('visible');setTimeout(()=>{if(enterButton)enterButton.classList.add('visible')},1800);return;}
  try{
   const canvas=$('#scene');
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);
-  renderer.setClearColor(0xe8c99a,1);
+  renderer.setClearColor(0x91b6d0,1);
   if('outputColorSpace'in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
   if('toneMapping'in renderer){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;}
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8c99a);scene.fog=new THREE.Fog(0xe8c99a,34,105);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6d0);scene.fog=new THREE.Fog(0xc9b99e,42,128);
   const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);
   camera.position.set(0,2.7,25);
   scene.add(new THREE.HemisphereLight(0xfff0d7,0x76513a,2.15));
   const sun=new THREE.DirectionalLight(0xffd69a,3.1);sun.position.set(-25,38,24);scene.add(sun);
   const fill=new THREE.DirectionalLight(0xd5e7ff,1.1);fill.position.set(20,18,-30);scene.add(fill);
   const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-  const gold=mat(0xd7b56d,.42),sand=mat(0xc69b6b),sandLight=mat(0xd8b486),sandDark=mat(0x9b704d),white=mat(0xe8ddc6),blue=mat(0x245d83),blue2=mat(0x397d9a),wood=mat(0x65432e),green=mat(0x476d45),leaf=mat(0x66834a),roadMat=mat(0xb58a5d),shadow=mat(0x826348);
+  const gold=mat(0xe0bd70,.38),sand=mat(0xc99a69),sandLight=mat(0xe0bd91),sandDark=mat(0x916344),white=mat(0xf0e5d1),blue=mat(0x3157c8,.48),blue2=mat(0x4169e1,.45),wood=mat(0x65432e),green=mat(0x476d45),leaf=mat(0x66834a),roadMat=mat(0xb58a5d),shadow=mat(0x826348);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0xbda078));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;scene.add(ground);
   const road=new THREE.Mesh(new THREE.PlaneGeometry(6.4,100),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,-.08,-12);scene.add(road);
   // Distant ochre ridgelines frame the Moroccan village.
@@ -219,7 +220,7 @@ function intro(){
   for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*35;dustPos[i*3+1]=Math.random()*9;dustPos[i*3+2]=-Math.random()*90;}
   dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
   const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe1b5,size:.055,transparent:true,opacity:.65}));scene.add(dust);
-  const start=performance.now(),duration=14500;
+  const start=performance.now(),duration=15500;
   function smooth(t){return t*t*(3-2*t);}
   function animate(now){
    if(ended)return;
@@ -228,7 +229,7 @@ function intro(){
    const flight=Math.min(1,p/.76),e=smooth(flight);
    const x=Math.sin(e*Math.PI*1.35)*1.8;
    const z=25-e*59;
-   const rise=smooth(Math.max(0,(p-.68)/.27));
+   const rise=smooth(Math.max(0,(p-.64)/.32));
    camera.position.set(x*(1-rise),2.65+rise*31,z+rise*3);
    const targetY=1.7+rise*3.5;
    camera.lookAt(Math.sin(e*Math.PI*1.35)*.8*(1-rise),targetY,z-13-rise*12);
