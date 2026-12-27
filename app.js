@@ -45,7 +45,7 @@ function updateHome(){
   button.textContent='Continuer mon apprentissage →';
   button.disabled=false;
   button.onclick=()=>openLesson(next.chapter,next.lesson);
-  const route=$('.route-item');route.forEach((el,i)=>el.classList.toggle('current',i===0));
+  const route=$$('.route-item');route.forEach((el,i)=>el.classList.toggle('current',i===0));
  }else{
   title.textContent='Bravo, le parcours disponible est terminé !';
   desc.textContent='Tu as terminé toutes les leçons actuellement disponibles. Tu peux maintenant réviser et pratiquer à l’oral.';
