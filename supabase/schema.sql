@@ -22,6 +22,11 @@ create table if not exists public.student_progress (
 alter table public.student_profiles enable row level security;
 alter table public.student_progress enable row level security;
 
+-- Explicit table privileges (RLS policies still restrict each student to their own rows).
+grant select on public.student_profiles to authenticated, service_role;
+grant select, insert, update on public.student_progress to authenticated;
+
+
 drop policy if exists "Students can read their own profile" on public.student_profiles;
 create policy "Students can read their own profile"
   on public.student_profiles for select to authenticated
