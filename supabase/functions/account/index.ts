@@ -27,7 +27,10 @@ Deno.serve(async (req) => {
       if (!usernamePattern.test(normalizedUsername)) return json({ error: "L’identifiant doit contenir 3 à 24 caractères : lettres, chiffres ou _." }, 400);
       if (typeof password !== "string" || password.length < 8) return json({ error: "Le mot de passe doit contenir au moins 8 caractères." }, 400);
       const { data: existing, error: lookupError } = await admin.from("student_profiles").select("user_id").eq("username_normalized", normalizedUsername.toLowerCase()).maybeSingle();
-      if (lookupError) return json({ error: "La base des comptes ne répond pas correctement. Vérifie que supabase/schema.sql a bien été exécuté dans le SQL Editor." }, 500);
+      if (lookupError) {
+        console.error("DARLUGHA_SIGNUP_PROFILE_LOOKUP", { message: lookupError.message, code: lookupError.code, details: lookupError.details, hint: lookupError.hint });
+        return json({ error: "La base des comptes ne répond pas correctement. Consulte les logs de la fonction account pour le diagnostic." }, 500);
+      }
       if (existing) return json({ error: "Cet identifiant est déjà utilisé." }, 409);
       const { data, error } = await admin.auth.admin.createUser({
         email: accountEmail(normalizedUsername),
@@ -42,7 +45,10 @@ Deno.serve(async (req) => {
     if (action === "login") {
       if (!normalizedUsername || typeof password !== "string") return json({ error: "Identifiant et mot de passe requis." }, 400);
       const { data: profile, error: profileError } = await admin.from("student_profiles").select("recovery_email").eq("username_normalized", normalizedUsername.toLowerCase()).maybeSingle();
-      if (profileError) return json({ error: "La base des comptes est inaccessible. Vérifie que supabase/schema.sql a bien été exécuté et que la fonction account a été redéployée." }, 500);
+      if (profileError) {
+        console.error("DARLUGHA_LOGIN_PROFILE_LOOKUP", { message: profileError.message, code: profileError.code, details: profileError.details, hint: profileError.hint });
+        return json({ error: "La base des comptes est inaccessible. Consulte les logs de la fonction account pour le diagnostic." }, 500);
+      }
       if (!profile) return json({ error: "Identifiant ou mot de passe incorrect." }, 401);
       // Older accounts keep working; new accounts use an internal address generated from the username.
       const email = profile.recovery_email || accountEmail(normalizedUsername);
@@ -51,7 +57,8 @@ Deno.serve(async (req) => {
       return json({ ok: true, session: data.session });
     }
     return json({ error: "Action inconnue." }, 400);
-  } catch {
-    return json({ error: "Requête invalide. Réessaie." }, 400);
+  } catch (error) {
+    console.error("DARLUGHA_ACCOUNT_UNHANDLED", error instanceof Error ? { message: error.message, stack: error.stack } : error);
+    return json({ error: "Erreur interne du serveur. Consulte les logs de la fonction account." }, 500);
   }
 });
