@@ -107,7 +107,7 @@ $('#checkPronunciation')?.addEventListener('click',()=>{
  const norm=s=>s.toLowerCase().replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[،,.!?؟؛]/g,'').replace(/\\s+/g,' ').trim();
  if(!said){$('#pronunciationFeedback').textContent='Je n’ai pas reçu de transcription. Lance le micro et répète la phrase.';return;}
  const a=norm(said),b=norm(target);
- const score=b?Math.round((a===b?1:(a.includes(b)||b.includes(a)?.75:similarity(a,b)))*100):0;
+ const score=b?Math.round((a===b?1:((a.includes(b)||b.includes(a))?0.75:similarity(a,b)))*100):0;
  $('#pronunciationFeedback').textContent=score>=85?'La reconnaissance a bien retrouvé la phrase. C’est encourageant ! Cela ne mesure toutefois pas précisément les sons.':score>=50?'Une partie de la phrase a été reconnue. Réécoute le modèle et essaie encore, doucement.':'La phrase n’a pas été reconnue clairement. Essaie de parler près du micro, dans un endroit calme.';
 });
 function similarity(a,b){const x=a.split(' '),y=b.split(' ');if(!x.length||!y.length)return 0;let hit=0;x.forEach(w=>{if(y.includes(w))hit++});return hit/Math.max(x.length,y.length);}
