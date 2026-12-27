@@ -79,11 +79,12 @@ function speak(text){
   speechSynthesis.cancel();
   const voices=speechSynthesis.getVoices();
   const voice=voices.find(v=>/^ar([-_]|$)/i.test(v.lang))||null;
-  const u=new SpeechSynthesisUtterance(clean);u.lang=voice?.lang||'ar';u.rate=.82;if(voice)u.voice=voice;
-  let finished=false;const done=()=>{if(finished)return;finished=true;resumeSpotify();};
-  u.onend=done;u.onerror=()=>{done();playRemoteArabic(clean);};
+  if(!voice){playRemoteArabic(clean);return;}
+  const u=new SpeechSynthesisUtterance(clean);u.lang=voice.lang;u.rate=.82;u.voice=voice;
+  let finished=false,started=false;const done=()=>{if(finished)return;finished=true;resumeSpotify();};
+  u.onstart=()=>{started=true;};u.onend=done;u.onerror=()=>{done();playRemoteArabic(clean);};
   speechSynthesis.speak(u);
-  setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)playRemoteArabic(clean);},900);
+  setTimeout(()=>{if(!started){speechSynthesis.cancel();playRemoteArabic(clean);}},1200);
   return;
  }
  playRemoteArabic(clean);
