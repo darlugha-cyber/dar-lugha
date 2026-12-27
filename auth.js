@@ -69,6 +69,6 @@ $('accountReset').addEventListener('click',async()=>{
  catch(err){showStatus(err.message,true);}
 });
 window.addEventListener('darLugha:store',e=>{if(['profile','completed','due'].includes(e.detail?.key))scheduleSync();});
-client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setMode('reset');modal.classList.remove('hidden');}if(!session){userId=null;ready=false;$('accountBtn').textContent='Se connecter';}});
+client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setMode('reset');modal.classList.remove('hidden');}if(!session){userId=null;ready=false;$('accountBtn').textContent='Se connecter';if(event==='SIGNED_OUT')window.DARLUGHA_SYNC?.setProgress({profile:{firstName:''},completed:[],due:{}});}});
 (async()=>{const {data:{session}}=await client.auth.getSession();if(session){try{await activateSession(session);}catch(err){console.error('DAR LUGHA session:',err.message);}}})();
 })();
