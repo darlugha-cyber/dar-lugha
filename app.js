@@ -72,14 +72,46 @@ $('#nextLesson').addEventListener('click',()=>{if(li<C.chapters[ci].lessons.leng
 go('lecon');}
 function renderVocab(){const q=($('#vocabSearch').value||'').toLowerCase(),f=$('#vocabFilter').value;const arr=C.vocabulary.filter(v=>(f==='all'||v[3]===f)&&v.slice(1,3).join(' ').toLowerCase().includes(q));$('#vocabList').innerHTML=arr.map(v=>'<div class="chapter"><div class="word-card"><div class="arabic" dir="rtl">'+escapeHTML(v[0])+'</div><div class="latin">'+escapeHTML(v[1])+'</div><small class="vocab-meaning">'+escapeHTML(v[2])+'</small></div><span class="tag">'+escapeHTML(v[3])+'</span> <span class="tag gold">À vérifier</span><div class="toolbar" style="margin-top:10px"><button class="btn btn-secondary" data-say="'+escapeHTML(v[0])+'">▶ Écouter</button><button class="btn btn-secondary" data-hide-word>Masquer traduction</button></div></div>').join('')||'<p class="muted">Aucun mot ne correspond à cette recherche.</p>';$('[data-say]').forEach(b=>b.addEventListener('click',()=>speak(b.dataset.say)));$('[data-hide-word]').forEach(b=>b.addEventListener('click',()=>{const el=b.closest('.chapter').querySelector('.vocab-meaning');const hide=el.style.visibility!=='hidden';el.style.visibility=hide?'hidden':'visible';b.textContent=hide?'Afficher traduction':'Masquer traduction';}));}
 $('#vocabSearch').addEventListener('input',renderVocab);$('#vocabFilter').addEventListener('change',renderVocab);
-function speak(text){pauseSpotify();if(!('speechSynthesis'in window)){alert('La synthèse vocale n’est pas disponible sur ce navigateur.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-MA';u.rate=.86;u.onend=resumeSpotify;speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking)resumeSpotify()},Math.max(3000,text.length*130));}
+function speak(text){
+ pauseSpotify();
+ const clean=String(text||'').trim();if(!clean)return;
+ if('speechSynthesis'in window){
+  speechSynthesis.cancel();
+  const voices=speechSynthesis.getVoices();
+  const voice=voices.find(v=>/^ar([-_]|$)/i.test(v.lang))||null;
+  const u=new SpeechSynthesisUtterance(clean);u.lang=voice?.lang||'ar';u.rate=.82;if(voice)u.voice=voice;
+  let finished=false;const done=()=>{if(finished)return;finished=true;resumeSpotify();};
+  u.onend=done;u.onerror=()=>{done();playRemoteArabic(clean);};
+  speechSynthesis.speak(u);
+  setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)playRemoteArabic(clean);},900);
+  return;
+ }
+ playRemoteArabic(clean);
+}
+function playRemoteArabic(text){
+ try{
+  const audio=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q='+encodeURIComponent(text));
+  audio.onended=resumeSpotify;audio.onerror=()=>{const status=$('#micStatus');if(status)status.textContent='La voix arabe n’est pas disponible sur cet appareil. Essaie avec un navigateur récent et le son activé.';};
+  audio.play().catch(()=>{const status=$('#micStatus');if(status)status.textContent='Lecture audio bloquée par le navigateur. Vérifie le volume et réessaie.';});
+ }catch(e){const status=$('#micStatus');if(status)status.textContent='Lecture audio indisponible sur cet appareil.';}
+}
 function pauseSpotify(){const f=$('#spotifyFrame iframe');if(f){spotifyWasPlaying=true;f.contentWindow.postMessage(JSON.stringify({method:'pause'}),'https://open.spotify.com');}}
 function resumeSpotify(){if(!spotifyWasPlaying)return;spotifyWasPlaying=false;/* Spotify embed may require user action to resume; no autoplay is forced. */}
 const scenes=[{title:'Faire connaissance',prompt:'Tu rencontres une personne pour la première fois. Salue-la et présente-toi en quelques phrases simples.'},{title:'Au café',prompt:'Tu arrives dans un café. Salue le serveur et demande poliment de l’eau.'},{title:'Dans la famille',prompt:'Un membre de ta famille te demande comment tu vas. Réponds et demande-lui des nouvelles.'}];let sceneIndex=0;
 function setScene(){const s=scenes[sceneIndex%scenes.length];$('#oralSceneTitle').textContent=s.title;$('#oralPrompt').textContent=s.prompt;}
 function startMic(){pauseSpotify();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('#micStatus').textContent='La reconnaissance vocale n’est pas prise en charge par ce navigateur. Tu peux écrire ta réponse ou t’entraîner à voix haute sans transcription.';return;}try{recognition=new SR();recognition.lang='ar-MA';recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let text='';for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript+' ';$('#oralTranscript').value=text;};recognition.onerror=e=>{$('#micStatus').textContent='Reconnaissance interrompue : '+e.error+'. La reconnaissance de la darija peut être imprécise.'};recognition.onend=()=>{$('#micStatus').textContent='Micro arrêté. La transcription peut contenir des erreurs.';resumeSpotify()};recognition.start();$('#micStatus').textContent='Écoute en cours… parle naturellement. La transcription peut être imparfaite.';}catch(e){$('#micStatus').textContent='Impossible de démarrer le micro : vérifie les autorisations du navigateur.';}}
 function stopMic(){if(recognition){recognition.stop();recognition=null;}$('#micStatus').textContent='Micro arrêté.';resumeSpotify();}
-$('#micStart').addEventListener('click',startMic);$('#micStop').addEventListener('click',stopMic);setScene();
+$('#micStart').addEventListener('click',startMic);$('#micStop').addEventListener('click',stopMic);
+$('#checkPronunciation')?.addEventListener('click',()=>{
+ const said=($('#oralTranscript').value||'').trim(),target=$('#oralTarget')?.dataset.target||'';
+ const norm=s=>s.toLowerCase().replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[،,.!?؟؛]/g,'').replace(/\\s+/g,' ').trim();
+ if(!said){$('#pronunciationFeedback').textContent='Je n’ai pas reçu de transcription. Lance le micro et répète la phrase.';return;}
+ const a=norm(said),b=norm(target);
+ const score=b?Math.round((a===b?1:(a.includes(b)||b.includes(a)?.75:similarity(a,b)))*100):0;
+ $('#pronunciationFeedback').textContent=score>=85?'La reconnaissance a bien retrouvé la phrase. C’est encourageant ! Cela ne mesure toutefois pas précisément les sons.':score>=50?'Une partie de la phrase a été reconnue. Réécoute le modèle et essaie encore, doucement.':'La phrase n’a pas été reconnue clairement. Essaie de parler près du micro, dans un endroit calme.';
+});
+function similarity(a,b){const x=a.split(' '),y=b.split(' ');if(!x.length||!y.length)return 0;let hit=0;x.forEach(w=>{if(y.includes(w))hit++});return hit/Math.max(x.length,y.length);}
+setScene();
 $('#startQuiz').addEventListener('click',()=>{const ls=allLessons(),questions=ls.slice(0,6).map(l=>({q:l.question,a:l.answers,c:l.correct,ex:l.explain}));let i=0,score=0;function show(){if(i>=questions.length){$('#quizArea').innerHTML='<div class="notice"><strong>Quiz terminé.</strong> '+score+' / '+questions.length+' bonnes réponses. Ce quiz est sans conséquence : reprends les leçons associées si besoin.</div><button class="btn btn-secondary" id="retryQuiz">Recommencer</button>';$('#retryQuiz').onclick=()=>$('#startQuiz').click();return;}const q=questions[i];$('#quizArea').innerHTML='<div class="exercise"><div class="eyebrow">Question '+(i+1)+' / '+questions.length+'</div><strong>'+escapeHTML(q.q)+'</strong><div class="answer-list">'+q.a.map((a,j)=>'<button class="answer-option" data-q="'+j+'">'+escapeHTML(a)+'</button>').join('')+'</div><div class="feedback" id="qfeedback"></div></div>';$$('[data-q]').forEach(b=>b.onclick=()=>{const ok=Number(b.dataset.q)===q.c;if(ok)score++;$$('[data-q]').forEach(x=>x.disabled=true);$('#qfeedback').textContent=(ok?'Bonne réponse. ':'À revoir. ')+q.ex;const next=document.createElement('button');next.className='btn btn-primary';next.textContent=i===questions.length-1?'Voir le résultat':'Question suivante';next.style.marginTop='12px';next.onclick=()=>{i++;show()};$('#quizArea').append(next);});}show();});
 function setTimerText(){$('#timerDisplay').textContent=String(Math.floor(secondsLeft/60)).padStart(2,'0')+':'+String(secondsLeft%60).padStart(2,'0');}
 $('#startTimer').addEventListener('click',()=>{clearInterval(timerId);secondsLeft=Math.min(90,Math.max(1,Number($('#minutes').value)||10))*60;setTimerText();timerId=setInterval(()=>{secondsLeft--;setTimerText();if(secondsLeft<=0){clearInterval(timerId);timerId=null;$('#timerDisplay').textContent='Temps écoulé · bravo !';}},1000);});
