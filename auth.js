@@ -18,9 +18,10 @@ function setMode(next){
  showStatus('');
 }
 async function accountRequest(action,extra={}){
- const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...extra})});
+ let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...extra})});}catch(e){throw new Error('Connexion au serveur impossible. Vérifie ta connexion puis réessaie.');}
  const body=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(body.error||'Une erreur est survenue.');
+ if(!response.ok)throw new Error(body.error||`Erreur serveur (${response.status}).`);
+ if(body.ok!==true)throw new Error(body.error||'Le serveur n’a pas confirmé l’opération.');
  return body;
 }
 async function syncNow(){
@@ -32,7 +33,7 @@ async function syncNow(){
 function scheduleSync(){if(!userId||!ready)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,700);}
 async function activateSession(session){
  const {error}=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(error)throw error;
- const {data:{user}}=await client.auth.getUser();if(!user)throw new Error('Session introuvable.');
+ const {data:{user}}=await client.auth.getUser();if(!user)throw new Error('Session introuvable. Réessaie de te connecter.');
  userId=user.id;
  const {data,error:readError}=await client.from('student_progress').select('progress').eq('user_id',userId).maybeSingle();if(readError)throw readError;
  ready=true;
@@ -53,9 +54,9 @@ form.addEventListener('submit',async e=>{
  try{
   if(mode==='signup'){
    const result=await accountRequest('signup',{username,password});
-   showStatus(result.message);setMode('login');
+   setMode('login');showStatus(result.message||'Compte créé. Tu peux maintenant te connecter.');
   }else{
-   const result=await accountRequest('login',{username,password});await activateSession(result.session);
+   const result=await accountRequest('login',{username,password});if(!result.session?.access_token||!result.session?.refresh_token)throw new Error('Le serveur n’a pas renvoyé de session valide. Vérifie le déploiement de la fonction account.');await activateSession(result.session);
   }
  }catch(err){showStatus(err.message,true);}finally{submit.disabled=false;}
 });
