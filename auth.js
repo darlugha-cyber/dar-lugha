@@ -9,14 +9,14 @@ let mode='login',userId=null,syncTimer=null,ready=false;
 const endpoint=SUPABASE_URL+'/functions/v1/account';
 function showStatus(message,error=false){status.textContent=message||'';status.style.color=error?'#b04444':'';}
 function setMode(next){
- mode=next;const signup=mode==='signup';
- $('accountTitle').textContent=signup?'Créer mon compte':'Se connecter';
- $('accountDescription').textContent=signup?'Choisis un pseudo, un mot de passe et un e-mail de récupération.':'Retrouve ta progression sur ordinateur et mobile.';
- $('recoveryField').classList.toggle('hidden',!signup);$('accountEmail').required=signup;
+ mode=next;const signup=mode==='signup',reset=mode==='reset';
+ $('accountTitle').textContent=signup?'Créer mon compte':reset?'Choisir un nouveau mot de passe':'Se connecter';
+ $('accountDescription').textContent=signup?'Choisis un pseudo, un mot de passe et un e-mail de récupération.':reset?'Définis le nouveau mot de passe de ton compte.':'Retrouve ta progression sur ordinateur et mobile.';
+ $('recoveryField').classList.toggle('hidden',!signup);$('accountEmail').required=signup;$('confirmPasswordField').classList.toggle('hidden',!reset);$('accountPasswordConfirm').required=reset;
  $('accountPassword').autocomplete=signup?'new-password':'current-password';
- $('accountSubmit').textContent=signup?'Créer mon compte':'Se connecter';
- $('accountMode').textContent=signup?'J’ai déjà un compte':'Créer un compte';
- $('accountReset').classList.toggle('hidden',signup);showStatus('');
+ $('accountSubmit').textContent=signup?'Créer mon compte':reset?'Enregistrer le nouveau mot de passe':'Se connecter';
+ $('accountMode').classList.toggle('hidden',reset);$('accountMode').textContent=signup?'J’ai déjà un compte':'Créer un compte';
+ $('accountReset').classList.toggle('hidden',signup||reset);showStatus('');
 }
 async function accountRequest(action,extra={}){
  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...extra})});
@@ -65,6 +65,6 @@ $('accountReset').addEventListener('click',async()=>{
  catch(err){showStatus(err.message,true);}
 });
 window.addEventListener('darLugha:store',e=>{if(['profile','completed','due'].includes(e.detail?.key))scheduleSync();});
-client.auth.onAuthStateChange((_event,session)=>{if(!session){userId=null;ready=false;$('accountBtn').textContent='Se connecter';}});
+client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setMode('reset');modal.classList.remove('hidden');}if(!session){userId=null;ready=false;$('accountBtn').textContent='Se connecter';}});
 (async()=>{const {data:{session}}=await client.auth.getSession();if(session){try{await activateSession(session);}catch(err){console.error('DAR LUGHA session:',err.message);}}})();
 })();
