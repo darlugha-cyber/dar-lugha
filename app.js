@@ -9,7 +9,9 @@ const pages=['home','parcours','cours','lecon','vocabulaire','oral','evaluations
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function go(page){if(!pages.includes(page))return;currentPage=page;$$('.page').forEach(p=>p.classList.toggle('active',p.id===page));$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#nav').classList.remove('open');window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});if(page==='vocabulaire')renderVocab();if(page==='parcours')renderLevels();if(page==='cours')renderChapters();if(page==='home')updateHome();}
 $$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('#homeReview').addEventListener('click',()=>go('revision'));
+$('#homeOral').addEventListener('click',()=>go('oral'));
 $('#menuBtn').addEventListener('click',()=>$('#nav').classList.toggle('open'));
 function updateProfile(){const name=profile.firstName||'';$('#greeting').textContent=name?'Marhba, '+name+' ! أهلاً وسهلاً':'Marhba ! أهلاً وسهلاً';$('#avatar').textContent=name?name.charAt(0).toUpperCase():'د';$('#profileLabel').textContent=name||'Mon espace';}
 function openProfile(){$('#firstName').value=profile.firstName||'';$('#profileModal').classList.remove('hidden');$('#firstName').focus();}
@@ -28,7 +30,33 @@ $('#environment').value=environment;document.body.dataset.environment=environmen
 $('#replayIntro').addEventListener('click',()=>{try{sessionStorage.removeItem('darLughaIntroSeenV2')}catch(e){}location.reload()});
 function allLessons(){return C.chapters.flatMap((ch,ci)=>ch.lessons.map((l,li)=>({...l,chapter:ci,lesson:li,chapterTitle:ch.title})));}
 function lessonKey(ci,li){return ci+'-'+li}
-function updateHome(){const total=C.chapters.reduce((n,ch)=>n+ch.lessons.length,0);$('#progressBar').style.width=(completed.length/total*100)+'%';$('#progressText').textContent=completed.length+' leçon'+(completed.length!==1?'s':'')+' terminée'+(completed.length!==1?'s':'');const dueWords=C.vocabulary.filter(v=>due[v[1]]!==undefined&&due[v[1]]<=Date.now()).length;$('#reviewCount').textContent=dueWords;$('#homeCities').innerHTML=C.levels.map((l,i)=>'<div class="city '+(i===0?'done':'locked')+'"><div class="seal">'+(i===0?'✦':'◇')+'</div><strong>'+escapeHTML(l.city)+'</strong><small>'+escapeHTML(l.code)+'</small></div>').join('');}
+function updateHome(){
+ const total=C.chapters.reduce((n,ch)=>n+ch.lessons.length,0);
+ const done=completed.length;
+ const next=allLessons().find(l=>!completed.includes(lessonKey(l.chapter,l.lesson)));
+ $('#progressBar').style.width=(total?Math.min(100,done/total*100):0)+'%';
+ $('#progressText').textContent=done+' leçon'+(done!==1?'s':'')+' terminée'+(done!==1?'s':'');
+ const title=$('#homeNextTitle'),desc=$('#homeNextDesc'),duration=$('#homeNextDuration'),progress=$('#homeNextProgress'),button=$('#homeContinue');
+ if(next){
+  title.textContent=next.title;
+  desc.textContent=next.objective;
+  duration.textContent='Environ 15 minutes';
+  progress.textContent=done+' / '+total+' leçons terminées';
+  button.textContent='Continuer mon apprentissage →';
+  button.disabled=false;
+  button.onclick=()=>openLesson(next.chapter,next.lesson);
+  const route=$('.route-item');route.forEach((el,i)=>el.classList.toggle('current',i===0));
+ }else{
+  title.textContent='Bravo, le parcours disponible est terminé !';
+  desc.textContent='Tu as terminé toutes les leçons actuellement disponibles. Tu peux maintenant réviser et pratiquer à l’oral.';
+  duration.textContent='À toi de pratiquer';
+  progress.textContent=done+' / '+total+' leçons terminées';
+  button.textContent='Faire une révision →';
+  button.onclick=()=>go('revision');
+ }
+ const dueWords=C.vocabulary.filter(v=>due[v[1]]!==undefined&&due[v[1]]<=Date.now()).length;
+ const review=$('#homeReview');if(review)review.textContent=dueWords?'Réviser mes mots ('+dueWords+')':'Découvrir les révisions';
+}
 function renderLevels(){$('#levelList').innerHTML=C.levels.map((l,i)=>'<article class="level-row"><div class="level-code">'+escapeHTML(l.code)+'</div><div><h3>'+escapeHTML(l.title)+' · '+escapeHTML(l.city)+'</h3><p>'+escapeHTML(l.desc)+'</p></div><span class="tag '+(i===0?'green':'')+'">'+escapeHTML(l.status)+'</span></article>').join('');}
 function renderChapters(){$('#courseChapters').innerHTML=C.chapters.map((ch,ci)=>'<article class="chapter"><div class="eyebrow">Chapitre '+(ci+1)+'</div><h3>'+escapeHTML(ch.title)+'</h3><p>'+escapeHTML(ch.goal)+'</p><div class="lesson-list">'+ch.lessons.map((l,li)=>'<div class="lesson-item"><div><strong>'+escapeHTML(l.title)+'</strong><small>'+ (completed.includes(lessonKey(ci,li))?'Leçon terminée':'Leçon · environ 15 min')+'</small></div><button data-open-lesson="'+ci+'-'+li+'">Ouvrir →</button></div>').join('')+'</div></article>').join('');$$('[data-open-lesson]').forEach(b=>b.addEventListener('click',()=>{const [ci,li]=b.dataset.openLesson.split('-').map(Number);openLesson(ci,li)}));}
 function openLesson(ci,li){currentLesson={chapter:ci,lesson:li};const ch=C.chapters[ci],l=ch.lessons[li];$('#lessonBreadcrumb').textContent='A1 · Chapitre '+(ci+1)+' · Leçon '+(li+1);$('#lessonPageTitle').textContent=l.title;$('#lessonOutline').innerHTML=['Objectif','Rappel','Compréhension orale','Vocabulaire','Grammaire','Compréhension écrite','Exercice guidé','Expression écrite','Expression orale','Bilan'].map((s,i)=>'<div class="lesson-item"><div><strong>'+s+'</strong><small>Étape '+(i+1)+'</small></div></div>').join('');
