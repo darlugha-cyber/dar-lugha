@@ -9,7 +9,7 @@ const pages=['home','parcours','cours','lecon','vocabulaire','oral','evaluations
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function go(page){if(!pages.includes(page))return;currentPage=page;$$('.page').forEach(p=>p.classList.toggle('active',p.id===page));$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#nav').classList.remove('open');window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});if(page==='vocabulaire')renderVocab();if(page==='parcours')renderLevels();if(page==='cours')renderChapters();if(page==='home')updateHome();}
 $$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 $('#homeReview').addEventListener('click',()=>go('revision'));
 $('#homeOral').addEventListener('click',()=>go('oral'));
 $('#menuBtn').addEventListener('click',()=>$('#nav').classList.toggle('open'));
