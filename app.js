@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const C=window.DAR_CURRICULUM;
-const store={get(k,d){try{const v=localStorage.getItem('darLugha_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('darLugha_'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('darLugha_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('darLugha_'+k,JSON.stringify(v));window.dispatchEvent(new CustomEvent('darLugha:store',{detail:{key:k,value:v}}))}catch(e){}}};
 let profile=store.get('profile',{firstName:''}), completed=store.get('completed',[]), due=store.get('due',{}), theme=store.get('theme','light'), reduced=store.get('reduced',false), environment=store.get('environment','Académie marocaine');
 let currentPage='home',currentLesson={chapter:0,lesson:0},timerId=null,secondsLeft=600,cardIndex=0,showMeaning=true,recognition=null,spotifyWasPlaying=false;
 const pages=['home','parcours','cours','lecon','vocabulaire','oral','evaluations','revision','settings'];
@@ -256,5 +256,5 @@ function intro(){
 }
 try{if(sessionStorage.getItem('darLughaIntroSeenV2'))$('#intro').classList.add('done');else intro();}catch(e){intro();}
 updateProfile();updateHome();renderLevels();renderChapters();showFlashcard();setTimerText();
-window.addEventListener('beforeunload',()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();});
+window.DARLUGHA_SYNC={getProgress(){return {profile,completed,due};},setProgress(data){if(!data||typeof data!=='object')return;if(data.profile&&typeof data.profile==='object')profile=data.profile;if(Array.isArray(data.completed))completed=data.completed;if(data.due&&typeof data.due==='object')due=data.due;store.set('profile',profile);store.set('completed',completed);store.set('due',due);updateProfile();updateHome();renderVocab();}};window.addEventListener('beforeunload',()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();});
 })();
