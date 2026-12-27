@@ -105,7 +105,7 @@ function stopMic(){if(recognition){recognition.stop();recognition=null;}$('#micS
 $('#micStart').addEventListener('click',startMic);$('#micStop').addEventListener('click',stopMic);$('#listenOralTarget')?.addEventListener('click',()=>speak($('#oralTarget')?.dataset.target||'لاباس الحمد لله'));
 $('#checkPronunciation')?.addEventListener('click',()=>{
  const said=($('#oralTranscript').value||'').trim(),target=$('#oralTarget')?.dataset.target||'';
- const norm=s=>s.toLowerCase().replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[،,.!?؟؛]/g,'').replace(/\\s+/g,' ').trim();
+ const norm=s=>s.toLowerCase().replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[،,.!?؟؛]/g,'').replace(/\s+/g,' ').trim();
  if(!said){$('#pronunciationFeedback').textContent='Je n’ai pas reçu de transcription. Lance le micro et répète la phrase.';return;}
  const a=norm(said),b=norm(target);
  const score=b?Math.round((a===b?1:((a.includes(b)||b.includes(a))?0.75:similarity(a,b)))*100):0;
