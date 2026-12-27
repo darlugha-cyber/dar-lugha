@@ -210,3 +210,30 @@ button{touch-action:manipulation}
   .btn:hover{transform:none}
   .nav button,.lesson-item button,.answer-option{min-height:42px}
 }
+
+
+/* DAR LUGHA — intro courte, élégante et légère (sans 3D) */
+#intro{background:radial-gradient(ellipse at 50% 42%,#345b8b 0%,#1d3d6c 48%,#102647 100%);color:#fff7e8}
+#intro .intro-pattern{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 48%,#e8c98c18,transparent 34%),linear-gradient(135deg,transparent 48%,#ffffff05 49%,transparent 50%)}
+#intro .intro-pattern:before,#intro .intro-pattern:after{content:"";position:absolute;width:min(78vw,680px);aspect-ratio:1;border:1px solid #e6c98a35;transform:rotate(45deg);left:50%;top:50%;translate:-50% -50%;border-radius:26%}
+#intro .intro-pattern:after{width:min(62vw,530px);transform:translate(-50%,-50%) rotate(0deg);border-radius:50%;border-color:#ffffff20}
+#intro .intro-arch{position:absolute;left:50%;top:50%;translate:-50% -50%;width:clamp(230px,38vw,410px);height:clamp(310px,55vh,480px);border:1px solid #e6c98a80;border-bottom:0;border-radius:48% 48% 0 0;box-shadow:0 0 80px #e6c98a12,inset 0 0 55px #e6c98a0c;animation:archGlow 5s ease-in-out infinite alternate}
+#intro .intro-door{position:absolute;inset:13px 13px 0;border:1px solid #e6c98a38;border-bottom:0;border-radius:48% 48% 0 0}
+#intro .intro-star{position:absolute;color:#e8c98c;font-size:clamp(18px,3vw,30px);animation:starFloat 4s ease-in-out infinite}
+#intro .star-one{top:22%;left:23%}.star-two{right:23%;bottom:23%;animation-delay:-2s}
+#intro .intro-orbit{position:absolute;width:7px;height:7px;border-radius:50%;background:#e8c98c;box-shadow:0 0 20px 5px #e8c98c66;left:24%;top:52%;animation:starFloat 5s ease-in-out infinite}
+#intro .orbit-two{left:auto;right:25%;top:36%;animation-delay:-2.5s}
+#intro .intro-title{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .8s ease,transform .8s ease,visibility .8s;text-shadow:0 3px 24px #081a35;pointer-events:none}
+#intro .intro-title.on{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+#intro .intro-ar{font:700 clamp(2.4rem,7vw,4.7rem)/1.35 'Noto Naskh Arabic',serif;color:#f0d69e}
+#intro .intro-title h1{font:500 clamp(2.8rem,9vw,6.4rem)/1.1 'Playfair Display',serif;letter-spacing:.13em;margin:5px 0 10px}
+#intro .intro-title p{font:400 clamp(.85rem,2vw,1.1rem) 'DM Sans',sans-serif;letter-spacing:.12em;color:#e6edf7;margin:0 0 30px}
+#intro .intro-cta{border:1px solid #e8c98c;border-radius:999px;background:#e8c98c;color:#17375f;padding:14px 25px;font:700 12px 'DM Sans',sans-serif;letter-spacing:.06em;box-shadow:0 10px 35px #071a3545;transition:transform .2s,background .2s}
+#intro .intro-cta:hover{transform:translateY(-3px);background:#f3dfb7}
+#intro .intro-cta span{margin-left:10px;font-size:16px}
+#intro .skip-intro{position:absolute;z-index:4;right:20px;top:20px;border:1px solid #ffffff55;background:#10264777;color:#fff7e8;border-radius:999px;padding:10px 15px;font:500 11px 'DM Sans',sans-serif;backdrop-filter:blur(8px)}
+#intro .intro-replay{right:auto;left:20px}
+@keyframes archGlow{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(-7px)}}
+@keyframes starFloat{0%,100%{transform:translateY(0) rotate(0);opacity:.65}50%{transform:translateY(-13px) rotate(18deg);opacity:1}}
+@media(max-width:600px){#intro .intro-arch{width:75vw;height:48vh}#intro .intro-title h1{letter-spacing:.08em}#intro .intro-title p{max-width:260px;line-height:1.6}#intro .skip-intro{right:12px;top:12px}#intro .intro-replay{left:12px}}
+@media(prefers-reduced-motion:reduce){#intro .intro-pattern *{animation:none!important}}
