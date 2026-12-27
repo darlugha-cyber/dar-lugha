@@ -18,7 +18,7 @@ $('#closeModal').addEventListener('click',()=>$('#profileModal').classList.add('
 $('#saveName').addEventListener('click',()=>{profile.firstName=$('#firstName').value.trim().slice(0,28);store.set('profile',profile);updateProfile();$('#profileModal').classList.add('hidden');});
 $('#profileModal').addEventListener('click',e=>{if(e.target.id==='profileModal')$('#profileModal').classList.add('hidden')});
 function setTheme(next){theme=next;document.documentElement.dataset.theme=theme;store.set('theme',theme);const dark=theme==='dark';$('#themeToggle').textContent=dark?'☀':'☾';$('#themeToggle').title=dark?'Activer le mode clair':'Activer le mode nuit';$('#themeToggle').setAttribute('aria-label',$('#themeToggle').title);$('#darkSwitch').setAttribute('aria-checked',String(dark));}
-function setReduced(v){reduced=!!v;store.set('reduced',reduced);$('#motionSwitch').setAttribute('aria-checked',String(reduced));$('#motionToggle').textContent=reduced?'◌':'✧';$('#motionToggle').title=reduced?'Animations réduites':'Réduire les animations';}
+function setReduced(v){reduced=!!v;store.set('reduced',reduced);document.documentElement.dataset.reducedMotion=String(reduced);$('#motionSwitch').setAttribute('aria-checked',String(reduced));$('#motionToggle').textContent=reduced?'◌':'✧';$('#motionToggle').title=reduced?'Animations réduites (cliquer pour réactiver)':'Réduire les animations (cliquer pour activer)';$('#motionToggle').setAttribute('aria-label',$('#motionToggle').title);}
 setTheme(theme);setReduced(reduced);
 $('#themeToggle').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark'));
 $('#darkSwitch').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark'));
