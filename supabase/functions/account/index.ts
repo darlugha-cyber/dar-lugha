@@ -26,7 +26,8 @@ Deno.serve(async (req) => {
     if (action === "signup") {
       if (!usernamePattern.test(normalizedUsername)) return json({ error: "L’identifiant doit contenir 3 à 24 caractères : lettres, chiffres ou _." }, 400);
       if (typeof password !== "string" || password.length < 8) return json({ error: "Le mot de passe doit contenir au moins 8 caractères." }, 400);
-      const { data: existing } = await admin.from("student_profiles").select("user_id").eq("username_normalized", normalizedUsername.toLowerCase()).maybeSingle();
+      const { data: existing, error: lookupError } = await admin.from("student_profiles").select("user_id").eq("username_normalized", normalizedUsername.toLowerCase()).maybeSingle();
+      if (lookupError) return json({ error: "La base des comptes ne répond pas correctement. Vérifie que supabase/schema.sql a bien été exécuté dans le SQL Editor." }, 500);
       if (existing) return json({ error: "Cet identifiant est déjà utilisé." }, 409);
       const { data, error } = await admin.auth.admin.createUser({
         email: accountEmail(normalizedUsername),
@@ -34,13 +35,14 @@ Deno.serve(async (req) => {
         email_confirm: true,
         user_metadata: { username: normalizedUsername },
       });
-      if (error) return json({ error: error.message }, 400);
+      if (error) return json({ error: error.message || "Impossible de créer ce compte." }, 400);
       return json({ ok: true, message: "Compte créé. Tu peux maintenant te connecter." });
     }
 
     if (action === "login") {
       if (!normalizedUsername || typeof password !== "string") return json({ error: "Identifiant et mot de passe requis." }, 400);
-      const { data: profile } = await admin.from("student_profiles").select("recovery_email").eq("username_normalized", normalizedUsername.toLowerCase()).maybeSingle();
+      const { data: profile, error: profileError } = await admin.from("student_profiles").select("recovery_email").eq("username_normalized", normalizedUsername.toLowerCase()).maybeSingle();
+      if (profileError) return json({ error: "La base des comptes est inaccessible. Vérifie que supabase/schema.sql a bien été exécuté et que la fonction account a été redéployée." }, 500);
       if (!profile) return json({ error: "Identifiant ou mot de passe incorrect." }, 401);
       // Older accounts keep working; new accounts use an internal address generated from the username.
       const email = profile.recovery_email || accountEmail(normalizedUsername);
