@@ -95,101 +95,125 @@ function getPersonalizedMonaName(){
 }
 function intro(){
  const el=$('#intro');if(!el)return;
- let ended=false,raf=0,resizeHandler=null;
- function finish(){if(ended)return;ended=true;if(raf)cancelAnimationFrame(raf);if(resizeHandler)removeEventListener('resize',resizeHandler);el.classList.add('done');try{sessionStorage.setItem('darLughaIntroSeen','1')}catch(e){}}
+ let ended=false,raf=0,resizeHandler=null,enterReady=false;
+ const enterButton=$('#enterAcademy');
+ function finish(){
+  if(ended)return;ended=true;
+  if(raf)cancelAnimationFrame(raf);
+  if(resizeHandler)removeEventListener('resize',resizeHandler);
+  el.classList.add('done');
+  try{sessionStorage.setItem('darLughaIntroSeen','1')}catch(e){}
+ }
  $('#skipIntro').addEventListener('click',finish);
+ if(enterButton)enterButton.addEventListener('click',finish);
  const soundButton=$('#enableIntroSound');
  if(soundButton)soundButton.addEventListener('click',()=>{introSoundAllowed=true;soundButton.classList.add('hidden');drainIntroAudio();});
  const nameAudioPromise=getPersonalizedMonaName();
  introSoundAllowed=true;queueIntroClip(1,2);
  if(reduced||window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
- if(!window.THREE){el.classList.add('intro-fallback');setTimeout(finish,5600);return;}
+ if(!window.THREE){el.classList.add('intro-fallback');setTimeout(()=>{if(enterButton)enterButton.classList.add('visible')},2500);return;}
  try{
   const canvas=$('#scene');
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setClearColor(0x08162e,1);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65));renderer.setSize(innerWidth,innerHeight);
+  renderer.setClearColor(0xe8c99a,1);
   if('outputColorSpace'in renderer)renderer.outputColorSpace=THREE.SRGBColorSpace;
-  if('toneMapping'in renderer){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;}
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x08162e);scene.fog=new THREE.Fog(0x08162e,13,35);
-  const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,1.35,12);
-  scene.add(new THREE.HemisphereLight(0xdce9ff,0x382344,2.1));
-  const moon=new THREE.DirectionalLight(0xffe3ad,3.2);moon.position.set(-5,9,7);scene.add(moon);
-  const warm=new THREE.PointLight(0xffbd68,2.2,15);warm.position.set(0,3,-4);scene.add(warm);
-  const gold=new THREE.MeshStandardMaterial({color:0xd3b477,metalness:.68,roughness:.27});
-  const blue=new THREE.MeshStandardMaterial({color:0x12356c,metalness:.16,roughness:.38});
-  const blue2=new THREE.MeshStandardMaterial({color:0x24558b,metalness:.12,roughness:.4});
-  const turquoise=new THREE.MeshStandardMaterial({color:0x3f9a9a,metalness:.32,roughness:.32});
-  const ivory=new THREE.MeshStandardMaterial({color:0xe8d8b7,roughness:.6});
-  const dark=new THREE.MeshStandardMaterial({color:0x0d1d39,roughness:.9});
-  const floorMat=new THREE.MeshStandardMaterial({color:0x17345c,metalness:.22,roughness:.28});
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,48),floorMat);floor.rotation.x=-Math.PI/2;floor.position.set(0,-1.65,-9);scene.add(floor);
-  const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(18,42),dark);ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,5.2,-9);scene.add(ceiling);
-  const wallMat=new THREE.MeshStandardMaterial({color:0x142d52,roughness:.82});
-  for(const x of [-5.5,5.5]){const wall=new THREE.Mesh(new THREE.BoxGeometry(.5,7,30),wallMat);wall.position.set(x,1.7,-8);scene.add(wall);}
-  // Repeating zellige floor inlays create visible depth and perspective.
-  for(let z=2;z>-27;z-=2.2)for(let x=-4.4;x<=4.4;x+=2.2){
-   const tile=new THREE.Mesh(new THREE.BoxGeometry(1.72,.035,1.72),((Math.round(z*10)+Math.round(x*10))%3===0)?turquoise:blue2);
-   tile.position.set(x,-1.61,z);scene.add(tile);
-   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.34,0),gold);star.scale.set(1,.12,1);star.position.set(x,-1.56,z);scene.add(star);
+  if('toneMapping'in renderer){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;}
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xe8c99a);scene.fog=new THREE.Fog(0xe8c99a,34,105);
+  const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);
+  camera.position.set(0,2.7,25);
+  scene.add(new THREE.HemisphereLight(0xfff0d7,0x76513a,2.15));
+  const sun=new THREE.DirectionalLight(0xffd69a,3.1);sun.position.set(-25,38,24);scene.add(sun);
+  const fill=new THREE.DirectionalLight(0xd5e7ff,1.1);fill.position.set(20,18,-30);scene.add(fill);
+  const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+  const sand=mat(0xc69b6b),sandLight=mat(0xd8b486),sandDark=mat(0x9b704d),white=mat(0xe8ddc6),blue=mat(0x245d83),blue2=mat(0x397d9a),wood=mat(0x65432e),green=mat(0x476d45),leaf=mat(0x66834a),roadMat=mat(0xb58a5d),shadow=mat(0x826348);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0xbda078));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;scene.add(ground);
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(6.4,100),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,-.08,-12);scene.add(road);
+  // Distant ochre ridgelines frame the Moroccan village.
+  for(let side of [-1,1]){
+   const ridge=new THREE.Mesh(new THREE.ConeGeometry(24,18,5),mat(side<0?0xb58b69:0xa77b5d));ridge.position.set(side*31,7,-34);ridge.scale.z=1.7;scene.add(ridge);
+   const far=new THREE.Mesh(new THREE.ConeGeometry(32,23,5),mat(0xc49b76));far.position.set(side*48,9,-62);far.scale.z=1.6;scene.add(far);
   }
-  // Repeating arches and columns along the riad corridor.
-  for(let z=-5;z>-25;z-=6){
-   for(const x of [-4.7,4.7]){
-    const pillar=new THREE.Mesh(new THREE.BoxGeometry(.48,4.5,.58),ivory);pillar.position.set(x,.45,z);scene.add(pillar);
-    const base=new THREE.Mesh(new THREE.BoxGeometry(.78,.28,.82),gold);base.position.set(x,-1.7,z);scene.add(base);
-    const capital=new THREE.Mesh(new THREE.BoxGeometry(.78,.3,.82),gold);capital.position.set(x,2.72,z);scene.add(capital);
-   }
-   const archGroup=new THREE.Group();archGroup.position.set(0,1.45,z);
-   const curve=new THREE.Mesh(new THREE.TorusGeometry(4.65,.12,10,64,Math.PI),gold);curve.rotation.z=Math.PI;archGroup.add(curve);scene.add(archGroup);
+  function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m;}
+  function house(x,z,w,h,d,variant){
+   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+   const wall=[sand,sandLight,sandDark,white][variant%4];
+   box(g,w,h,d,wall,0,h/2,0);
+   box(g,w+.18,.18,d+.18,shadow,0,h+.08,0);
+   // Flat rooftop parapet and a small roof terrace detail.
+   box(g,w+.2,.32,.16,sandDark,0,h+.3,-d/2+.06);
+   box(g,.16,.3,d,wall,-w/2+.08,h+.28,0);box(g,.16,.3,d,wall,w/2-.08,h+.28,0);
+   // Blue or timber door, with a rounded-looking arched lintel.
+   const doorX=(variant%2?-.22:.22);
+   box(g,.72,1.45,.09,variant%3===0?blue:wood,doorX,.73,d/2+.055);
+   const arch=new THREE.Mesh(new THREE.TorusGeometry(.36,.07,8,24,Math.PI),variant%3===0?blue2:wood);
+   arch.position.set(doorX,1.46,d/2+.08);g.add(arch);
+   for(let wx of [-w*.28,w*.28]){box(g,.48,.62,.08,blue2,wx,h*.66,d/2+.06);box(g,.58,.09,.1,white,wx,h*.66+.36,d/2+.08);box(g,.09,.68,.1,white,wx,h*.66,d/2+.08);}
+   // Decorative zellige tile strip.
+   box(g,w*.7,.16,.08,variant%2?blue2:green,0,h*.48,d/2+.06);
+   return g;
   }
-  // Monumental entrance portal.
-  const portal=new THREE.Group();portal.position.set(0,.35,0);scene.add(portal);
-  const outer=new THREE.Mesh(new THREE.BoxGeometry(4.65,5.3,.55),gold);outer.position.y=.35;portal.add(outer);
-  const inner=new THREE.Mesh(new THREE.BoxGeometry(4.22,4.95,.58),blue);inner.position.set(0,.35,.3);portal.add(inner);
-  const archCurve=new THREE.Mesh(new THREE.TorusGeometry(2.12,.16,16,72,Math.PI),gold);archCurve.position.set(0,2.78,.42);portal.add(archCurve);
-  for(const x of [-2.16,2.16]){const jamb=new THREE.Mesh(new THREE.BoxGeometry(.28,4.8,.65),gold);jamb.position.set(x,.25,.42);portal.add(jamb);}
-  // Two hinged, thick doors with raised geometric ornament.
-  const left=new THREE.Group();left.position.set(-2.02,.35,.68);portal.add(left);
-  const right=new THREE.Group();right.position.set(2.02,.35,.68);portal.add(right);
-  function doorLeaf(group,sign){
-   const panel=new THREE.Mesh(new THREE.BoxGeometry(2,4.55,.24),blue);panel.position.x=sign*1;group.add(panel);
-   const inset=new THREE.Mesh(new THREE.BoxGeometry(1.62,4.12,.08),blue2);inset.position.set(sign*1,.0,.17);group.add(inset);
-   for(let r=0;r<5;r++)for(let c=0;c<2;c++){
-    const motif=new THREE.Mesh(new THREE.OctahedronGeometry(.29,0),(r+c)%2?gold:turquoise);
-    motif.scale.set(1,1.2,.35);motif.position.set(sign*(.55+c*.88),-1.65+r*.82,.25);group.add(motif);
-   }
-   const rail=new THREE.Mesh(new THREE.BoxGeometry(.08,4.25,.1),gold);rail.position.set(sign*1,.0,.24);group.add(rail);
-   const handle=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),gold);handle.position.set(sign*.2,.0,.31);group.add(handle);
+  // Compact homes, riad façades and little lanes on both sides of the flight path.
+  const houses=[];
+  const positions=[
+   [-7,19,5,4.2,5], [7,15,5.5,5,5],[-9,8,4.8,5.5,6],[9,5,5.5,4.4,5],
+   [-7,-2,5.5,5.8,5],[7,-5,4.7,4.6,6],[-10,-14,5,5.2,5],[9,-16,5.5,5.7,6],
+   [-6,-25,5.2,4.8,5],[7,-29,5.4,5.5,5],[-12,-38,5.5,6,6],[12,-40,5,5,5],
+   [-18,0,6,6,7],[18,-9,6,5.5,7],[-18,-25,6,5,7],[18,-34,6,6,7]
+  ];
+  positions.forEach((p,i)=>houses.push(house(p[0],p[1],p[2],p[3],p[4],i)));
+  // Palm trees: textured trunks, layered fronds, and small garden courtyards.
+  function palm(x,z,scale=1){
+   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.17,.28,4.3,8),sandDark);trunk.position.y=2.15;trunk.rotation.z=-.08;g.add(trunk);
+   for(let i=0;i<9;i++){const a=i*Math.PI*2/9;const frond=new THREE.Mesh(new THREE.ConeGeometry(.22,3.2,5),leaf);frond.position.set(Math.cos(a)*1.1,4.25+Math.sin(a*.7)*.15,Math.sin(a)*1.1);frond.rotation.z=-Math.cos(a)*.75;frond.rotation.x=Math.sin(a)*.75;g.add(frond);}
+   return g;
   }
-  doorLeaf(left,1);doorLeaf(right,-1);
-  // Hanging lanterns down the corridor.
-  const lanterns=[];
-  for(const z of [-3,-9,-15,-21]){
-   const g=new THREE.Group();g.position.set(0,3.65,z);scene.add(g);
-   const chain=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.55,8),gold);chain.position.y=.48;g.add(chain);
-   const body=new THREE.Mesh(new THREE.OctahedronGeometry(.48,0),new THREE.MeshStandardMaterial({color:0xc99c55,metalness:.75,roughness:.25,emissive:0x6a3d12,emissiveIntensity:.3}));body.scale.set(.78,1.1,.78);g.add(body);
-   const lamp=new THREE.PointLight(0xffc777,1.4,8);lamp.position.y=-.2;g.add(lamp);lanterns.push(g);
+  [[-5,24,.9],[5,11,1.05],[-12,-7,.9],[12,-22,1.1],[-4,-33,.85],[4,-44,1.05],[-20,-7,1.2],[20,-25,1.15]].forEach(p=>palm(...p));
+  // Low walls, planted courtyards and a small village square.
+  for(let z of [13,-10,-31]){box(scene,1.1,1.1,5,sandDark,-13,.55,z);box(scene,1.1,1.1,5,sandDark,13,.55,z);}
+  const square=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,.12,32),sandLight);square.position.set(0,-.01,-20);scene.add(square);
+  const fountain=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.25,.8,20),white);fountain.position.set(0,.42,-20);scene.add(fountain);
+  const water=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.06,24),blue2);water.position.set(0,.86,-20);scene.add(water);
+  // A minaret rising above the rooftops.
+  const tower=new THREE.Group();tower.position.set(-14,0,-37);scene.add(tower);
+  box(tower,2.5,11,2.5,sandLight,0,5.5,0);box(tower,2.9,.45,2.9,blue2,0,10.8,0);box(tower,1.6,2.2,1.6,sandDark,0,12,0);
+  const finial=new THREE.Mesh(new THREE.ConeGeometry(.42,1.6,8),gold);finial.position.y=13.8;tower.add(finial);
+  for(let y of [4,7,9])box(tower,.55,1.15,.12,blue,-.01,y,1.27);
+  // Tiny awnings and lantern-like warm accents along the lane.
+  for(let z of [17,3,-12,-28])for(let x of [-3.1,3.1]){
+   box(scene,1.25,.12,.95,blue2,x,2.1,z);
+   const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.1,8),wood);post.position.set(x,1.05,z+.4);scene.add(post);
   }
-  // Floating dust glints in the warm light.
-  const dustGeo=new THREE.BufferGeometry(),dustCount=180,dustPos=new Float32Array(dustCount*3);
-  for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*9;dustPos[i*3+1]=Math.random()*5-1;dustPos[i*3+2]=-Math.random()*24;}
+  // Atmospheric sun haze and floating dust.
+  const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(2.2,24,16),new THREE.MeshBasicMaterial({color:0xffe0ad}));sunDisc.position.set(-25,27,-75);scene.add(sunDisc);
+  const dustCount=380,dustGeo=new THREE.BufferGeometry(),dustPos=new Float32Array(dustCount*3);
+  for(let i=0;i<dustCount;i++){dustPos[i*3]=(Math.random()-.5)*35;dustPos[i*3+1]=Math.random()*9;dustPos[i*3+2]=-Math.random()*90;}
   dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
-  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xf1d49a,size:.045,transparent:true,opacity:.8}));scene.add(dust);
-  const start=performance.now(),duration=6200;
+  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe1b5,size:.055,transparent:true,opacity:.65}));scene.add(dust);
+  const start=performance.now(),duration=14500;
+  function smooth(t){return t*t*(3-2*t);}
   function animate(now){
    if(ended)return;
-   const p=Math.min(1,(now-start)/duration),open=Math.min(1,Math.max(0,(p-.12)/.42)),ease=1-Math.pow(1-open,3);
-   left.rotation.y=-ease*1.48;right.rotation.y=ease*1.48;
-   const travel=Math.max(0,(p-.28)/.72);
-   camera.position.z=12-travel*10.4;camera.position.y=1.35+Math.sin(p*Math.PI)*.12;
-   camera.lookAt(0,.45,-2.8-travel*7);
-   lanterns.forEach((g,i)=>{g.rotation.y=Math.sin(now*.0008+i)*.12;g.rotation.z=Math.sin(now*.001+i)*.025;});
-   dust.rotation.y=now*.000025;
+   const p=Math.min(1,(now-start)/duration);
+   // Drone-like flight stays just above rooftops and follows the village lane.
+   const flight=Math.min(1,p/.76),e=smooth(flight);
+   const x=Math.sin(e*Math.PI*1.35)*1.8;
+   const z=25-e*59;
+   const rise=smooth(Math.max(0,(p-.68)/.27));
+   camera.position.set(x*(1-rise),2.65+rise*31,z+rise*3);
+   const targetY=1.7+rise*3.5;
+   camera.lookAt(Math.sin(e*Math.PI*1.35)*.8*(1-rise),targetY,z-13-rise*12);
+   // Subtle drone banking makes the movement feel aerial rather than like a dolly.
+   camera.rotation.z=Math.sin(e*Math.PI*1.35)*.035*(1-rise);
+   dust.rotation.y=now*.000012;
    renderer.render(scene,camera);
    if(p<1)raf=requestAnimationFrame(animate);
-   else{queueIntroClip(2,3);nameAudioPromise.then(queuePersonalizedName);setTimeout(finish,900);}
+   else{
+    queueIntroClip(2,3);nameAudioPromise.then(queuePersonalizedName);
+    if(enterButton)enterButton.classList.add('visible');
+    const title=$('.intro-brand');if(title)title.classList.add('visible');
+   }
   }
   raf=requestAnimationFrame(animate);
   resizeHandler=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);};
@@ -197,10 +221,10 @@ function intro(){
  }catch(e){
   console.error('DAR LUGHA 3D intro:',e);
   el.classList.add('intro-fallback');
-  const title=$('.intro-brand');if(title)title.style.animation='brandIn 1s .8s forwards';
-  setTimeout(()=>{queueIntroClip(2,3);nameAudioPromise.then(queuePersonalizedName);finish();},5600);
+  const title=$('.intro-brand');if(title)title.classList.add('visible');
+  setTimeout(()=>{if(enterButton)enterButton.classList.add('visible')},3200);
  }
- setTimeout(finish,9000);
+ setTimeout(()=>{if(!ended&&enterButton)enterButton.classList.add('visible')},18000);
 }
 try{if(sessionStorage.getItem('darLughaIntroSeen'))$('#intro').classList.add('done');else intro();}catch(e){intro();}
 updateProfile();updateHome();renderLevels();renderChapters();showFlashcard();setTimerText();
