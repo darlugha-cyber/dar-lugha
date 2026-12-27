@@ -2,7 +2,7 @@
 'use strict';
 const SUPABASE_URL='https://ydeytalmcdewvpckyshz.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_iDAyiVpNXJoS-sK3Lshk2A_pNKKCQkY';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'dar-lugha-auth-v1'}});
 const $=id=>document.getElementById(id);
 const modal=$('accountModal'),form=$('accountForm'),status=$('accountStatus');
 let mode='login',userId=null,syncTimer=null,ready=false;
@@ -33,13 +33,12 @@ async function syncNow(){
 function scheduleSync(){if(!userId||!ready)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,700);}
 async function activateSession(session){
  const {error}=await client.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(error)throw error;
- const {data:{user}}=await client.auth.getUser();if(!user)throw new Error('Session introuvable. Réessaie de te connecter.');
- userId=user.id;
- const {data,error:readError}=await client.from('student_progress').select('progress').eq('user_id',userId).maybeSingle();if(readError)throw readError;
- ready=true;
- if(data?.progress&&Object.keys(data.progress).length){window.DARLUGHA_SYNC?.setProgress(data.progress);}
- else{await syncNow();}
+ const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw new Error('Session introuvable. Réessaie de te connecter.');
+ userId=user.id;ready=true;
  $('accountBtn').textContent='Mon compte · Déconnexion';modal.classList.add('hidden');
+ const {data,error:readError}=await client.from('student_progress').select('progress').eq('user_id',userId).maybeSingle();
+ if(readError){console.error('DAR LUGHA progress restore:',readError.message);return;}
+ if(data?.progress&&Object.keys(data.progress).length){window.DARLUGHA_SYNC?.setProgress(data.progress);}else{await syncNow();}
 }
 $('accountBtn').addEventListener('click',async()=>{
  if(userId){await client.auth.signOut();userId=null;ready=false;$('accountBtn').textContent='Se connecter';showStatus('Déconnexion effectuée.');return;}
@@ -61,6 +60,6 @@ form.addEventListener('submit',async e=>{
  }catch(err){showStatus(err.message,true);}finally{submit.disabled=false;}
 });
 window.addEventListener('darLugha:store',e=>{if(['profile','completed','due'].includes(e.detail?.key))scheduleSync();});
-client.auth.onAuthStateChange((event,session)=>{if(!session){userId=null;ready=false;$('accountBtn').textContent='Se connecter';if(event==='SIGNED_OUT')window.DARLUGHA_SYNC?.setProgress({profile:{firstName:''},completed:[],due:{}});}});
-(async()=>{const {data:{session}}=await client.auth.getSession();if(session){try{await activateSession(session);}catch(err){console.error('DAR LUGHA session:',err.message);}}})();
+client.auth.onAuthStateChange((event,session)=>{if(session){userId=session.user?.id||userId;$('accountBtn').textContent='Mon compte · Déconnexion';}else{userId=null;ready=false;$('accountBtn').textContent='Se connecter';if(event==='SIGNED_OUT')window.DARLUGHA_SYNC?.setProgress({profile:{firstName:''},completed:[],due:{}});}});
+(async()=>{const {data:{session},error}=await client.auth.getSession();if(error){console.error('DAR LUGHA session restore:',error.message);return;}if(session){try{await activateSession(session);}catch(err){console.error('DAR LUGHA session:',err.message);$('accountBtn').textContent='Se reconnecter';}}})();
 })();
