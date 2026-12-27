@@ -13,7 +13,7 @@ function setMode(next){
  $('accountTitle').textContent=signup?'Créer mon compte':reset?'Choisir un nouveau mot de passe':'Se connecter';
  $('accountDescription').textContent=signup?'Choisis un pseudo, un mot de passe et un e-mail de récupération.':reset?'Définis le nouveau mot de passe de ton compte.':'Retrouve ta progression sur ordinateur et mobile.';
  $('recoveryField').classList.toggle('hidden',!signup);$('accountEmail').required=signup;$('confirmPasswordField').classList.toggle('hidden',!reset);$('accountPasswordConfirm').required=reset;
- $('accountPassword').autocomplete=signup?'new-password':'current-password';
+ $('accountPassword').autocomplete=(signup||reset)?'new-password':'current-password';
  $('accountSubmit').textContent=signup?'Créer mon compte':reset?'Enregistrer le nouveau mot de passe':'Se connecter';
  $('accountMode').classList.toggle('hidden',reset);$('accountMode').textContent=signup?'J’ai déjà un compte':'Créer un compte';
  $('accountReset').classList.toggle('hidden',signup||reset);showStatus('');
@@ -52,7 +52,11 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();const username=$('accountUsername').value.trim(),password=$('accountPassword').value,submit=$('accountSubmit');
  submit.disabled=true;showStatus('Traitement en cours…');
  try{
-  if(mode==='signup'){
+  if(mode==='reset'){
+   if(password!==$('accountPasswordConfirm').value)throw new Error('Les deux mots de passe ne correspondent pas.');
+   const {error}=await client.auth.updateUser({password});if(error)throw error;
+   showStatus('Mot de passe modifié. Tu peux maintenant te connecter.');setMode('login');
+  }else if(mode==='signup'){
    const result=await accountRequest('signup',{username,password,recoveryEmail:$('accountEmail').value.trim()});
    showStatus(result.message);if(!result.needsEmailConfirmation)setMode('login');
   }else{
