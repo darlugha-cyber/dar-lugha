@@ -20,3 +20,6 @@ body[data-environment="café-marocain"] .hero{background-image:linear-gradient(9
 body[data-environment="riad"] .hero{background-image:linear-gradient(90deg,#102b59f5 0%,#15386fe8 42%,#16396665 100%),url('https://images.unsplash.com/photo-1534237710431-e2fc698436d0?auto=format&fit=crop&w=1800&q=85')}
 body[data-environment="salle-de-classe"] .hero{background-image:linear-gradient(90deg,#102b59f5 0%,#15386fe8 42%,#16396665 100%),url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1800&q=85')}
 body[data-environment="mode-sobre"] .hero{background-image:linear-gradient(120deg,#102b59,#244f91)}
+
+/* Accessibilité : le bouton ✧ réduit réellement les animations de l'interface. */
+[data-reduced-motion="true"] *,[data-reduced-motion="true"] *::before,[data-reduced-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
