@@ -126,7 +126,7 @@ function intro(){
   const sun=new THREE.DirectionalLight(0xffd69a,3.1);sun.position.set(-25,38,24);scene.add(sun);
   const fill=new THREE.DirectionalLight(0xd5e7ff,1.1);fill.position.set(20,18,-30);scene.add(fill);
   const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-  const sand=mat(0xc69b6b),sandLight=mat(0xd8b486),sandDark=mat(0x9b704d),white=mat(0xe8ddc6),blue=mat(0x245d83),blue2=mat(0x397d9a),wood=mat(0x65432e),green=mat(0x476d45),leaf=mat(0x66834a),roadMat=mat(0xb58a5d),shadow=mat(0x826348);
+  const gold=mat(0xd7b56d,.42),sand=mat(0xc69b6b),sandLight=mat(0xd8b486),sandDark=mat(0x9b704d),white=mat(0xe8ddc6),blue=mat(0x245d83),blue2=mat(0x397d9a),wood=mat(0x65432e),green=mat(0x476d45),leaf=mat(0x66834a),roadMat=mat(0xb58a5d),shadow=mat(0x826348);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0xbda078));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;scene.add(ground);
   const road=new THREE.Mesh(new THREE.PlaneGeometry(6.4,100),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,-.08,-12);scene.add(road);
   // Distant ochre ridgelines frame the Moroccan village.
