@@ -23,3 +23,20 @@ body[data-environment="mode-sobre"] .hero{background-image:linear-gradient(120de
 
 /* Accessibilité : le bouton ✧ réduit réellement les animations de l'interface. */
 [data-reduced-motion="true"] *,[data-reduced-motion="true"] *::before,[data-reduced-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+
+
+/* DAR LUGHA — cinematic village flight intro */
+#intro{background:#d7b58b}
+#intro .intro-overlay{background:linear-gradient(180deg,rgba(20,25,34,.04) 0%,rgba(27,25,26,.05) 42%,rgba(13,25,39,.62) 100%);pointer-events:none}
+#intro .intro-brand{opacity:0;transform:translateY(18px);animation:none;transition:opacity 1s,transform 1s}
+#intro .intro-brand.visible{opacity:1;transform:translateY(0)}
+#intro .intro-brand h1{color:#fff4dc;text-shadow:0 5px 28px rgba(0,0,0,.4);letter-spacing:.2em}
+#intro .intro-brand p{color:#fff1d6;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+#intro .intro-brand .arabic{text-shadow:0 3px 20px rgba(0,0,0,.35)}
+.enter-academy{position:absolute;z-index:5;left:50%;bottom:clamp(34px,8vh,78px);transform:translate(-50%,14px);opacity:0;pointer-events:none;border:1px solid rgba(255,244,220,.75);border-radius:999px;padding:15px 25px;background:rgba(20,45,68,.82);backdrop-filter:blur(12px);color:#fff4dc;font:600 12px inherit;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 12px 38px rgba(0,0,0,.22);transition:opacity .8s,transform .8s,background .2s;cursor:pointer}
+.enter-academy span{display:inline-block;margin-left:12px;color:#e5c27e;font-size:17px}
+.enter-academy.visible{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.enter-academy:hover{background:rgba(36,83,115,.95)}
+#intro .skip-intro{background:rgba(20,45,68,.48);backdrop-filter:blur(8px)}
+@media(max-width:600px){#intro .intro-brand h1{font-size:clamp(30px,10vw,54px);letter-spacing:.12em}.enter-academy{width:max-content;max-width:90vw;padding:14px 19px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.enter-academy{transition:none}}
